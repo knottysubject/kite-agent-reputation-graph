@@ -11,18 +11,36 @@ export class X402PaymentHandler {
   }
 
   /**
+   * Splits a comma-separated challenge header into trimmed key/value pairs,
+   * stripping surrounding quotes from each value.
+   */
+  private parseHeaderPairs(headerValue: string): Array<[string, string]> {
+    return headerValue.split(",").map((part) => {
+      const trimmed = part.trim();
+      const separatorIndex = trimmed.indexOf("=");
+      if (separatorIndex === -1) {
+        throw new Error(`Malformed x402 challenge entry: "${trimmed}"`);
+      }
+      const key = trimmed.slice(0, separatorIndex).trim();
+      const val = trimmed
+        .slice(separatorIndex + 1)
+        .trim()
+        .replace(/^"|"$/g, "");
+      return [key, val];
+    });
+  }
+
+  /**
    * Parse WWW-Authenticate header from HTTP 402 Payment Required response
    */
   public parseChallenge(headerValue: string): X402PaymentRequirement {
-    const parts = headerValue.split(",").map((s) => s.trim());
     const result: Partial<X402PaymentRequirement> = {
       scheme: "x402",
       chainId: 2368,
       network: "kite-testnet",
     };
 
-    for (const part of parts) {
-      const [key, val] = part.split("=").map((v) => v.trim().replace(/^"|"$/g, ""));
+    for (const [key, val] of this.parseHeaderPairs(headerValue)) {
       if (key === "payee") result.payee = val;
       if (key === "amount") result.amount = BigInt(val);
       if (key === "token") result.tokenAddress = val;

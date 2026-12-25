@@ -10,9 +10,18 @@ export class TypedEventBus<EventMap extends Record<string, any>> {
     this.handlers.get(event)!.add(handler);
   }
 
-  public async emit<K extends keyof EventMap>(event: K, data: EventMap[K]): Promise<void> {
+  public off<K extends keyof EventMap>(event: K, handler: EventHandler<EventMap[K]>): void {
     const set = this.handlers.get(event);
     if (!set) return;
+    set.delete(handler);
+    if (set.size === 0) {
+      this.handlers.delete(event);
+    }
+  }
+
+  public async emit<K extends keyof EventMap>(event: K, data: EventMap[K]): Promise<void> {
+    const set = this.handlers.get(event);
+    if (!set || set.size === 0) return;
     const promises = Array.from(set).map(h => Promise.resolve(h(data)));
     await Promise.allSettled(promises);
   }

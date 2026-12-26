@@ -39,6 +39,8 @@
 [ AgentReputationGraph Verified Execution & State Anchor ]
 ```
 
+Each `processOperation` call verifies the supplied `X-Payment-Receipt` against the configured `rpcEndpoint` before executing, then anchors the resulting `payloadDigest` for downstream reputation scoring.
+
 ---
 
 ## 📦 Installation
@@ -80,6 +82,8 @@ const result = engine.processOperation({
 
 console.log("Execution Digest:", result.payloadDigest);
 ```
+
+> **Note:** `AGENT_PRIVATE_KEY` must be set in the environment; `settlementThreshold` gates when a receipt is settled on-chain and `timeoutMs` bounds each RPC verification call.
 
 ---
 

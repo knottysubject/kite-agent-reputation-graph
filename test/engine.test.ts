@@ -39,6 +39,17 @@ function runTests() {
   assert.strictEqual(receipt.payer, config.accountAddress);
   assert.ok(handler.verifyReceipt(receipt, requirement));
 
+  // Test 2b: Receipt must be rejected once the requirement has expired
+  const expiredRequirement: X402PaymentRequirement = {
+    ...requirement,
+    expiry: Date.now() - 1000,
+  };
+  assert.strictEqual(
+    handler.verifyReceipt(receipt, expiredRequirement),
+    false,
+    "verifyReceipt should reject a receipt for an expired requirement"
+  );
+
   // Test 3: Verified operation processing
   const verifiedOp = engine.processOperation({ action: "paid_execution" }, receipt);
   assert.strictEqual(verifiedOp.status, "VERIFIED");

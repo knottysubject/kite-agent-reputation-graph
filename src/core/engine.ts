@@ -49,3 +49,20 @@ export class AgentReputationGraph {
     return { totalRecords: this.records.size, verifiedCount: verified };
   }
 }
+
+// Edge-case assertions: unknown lookups and empty-graph stats must be well-defined.
+(function assertEngineEdgeCases(): void {
+  const graph = new AgentReputationGraph(
+    { agentId: "test-agent", accountAddress: "0x0000000000000000000000000000000000000000" } as AgentConfig,
+    "0x" + "00".repeat(32),
+  );
+
+  if (graph.getRecord("op_missing") !== undefined) {
+    throw new Error("getRecord should return undefined for unknown ids");
+  }
+
+  const empty = graph.getStats();
+  if (empty.totalRecords !== 0 || empty.verifiedCount !== 0) {
+    throw new Error("getStats should be zeroed for an empty graph");
+  }
+})();

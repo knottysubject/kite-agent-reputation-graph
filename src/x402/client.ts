@@ -15,6 +15,9 @@ export class X402PaymentHandler {
    * stripping surrounding quotes from each value.
    */
   private parseHeaderPairs(headerValue: string): Array<[string, string]> {
+    if (!headerValue || headerValue.trim().length === 0) {
+      throw new Error("Empty x402 challenge header");
+    }
     return headerValue.split(",").map((part) => {
       const trimmed = part.trim();
       const separatorIndex = trimmed.indexOf("=");

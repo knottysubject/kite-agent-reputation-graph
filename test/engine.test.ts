@@ -50,6 +50,17 @@ function runTests() {
     "verifyReceipt should reject a receipt for an expired requirement"
   );
 
+  // Test 2c: Receipt must be rejected at the exact expiry boundary (expiry === now)
+  const boundaryRequirement: X402PaymentRequirement = {
+    ...requirement,
+    expiry: Date.now(),
+  };
+  assert.strictEqual(
+    handler.verifyReceipt(receipt, boundaryRequirement),
+    false,
+    "verifyReceipt should reject a receipt when expiry is at the current timestamp"
+  );
+
   // Test 3: Verified operation processing
   const verifiedOp = engine.processOperation({ action: "paid_execution" }, receipt);
   assert.strictEqual(verifiedOp.status, "VERIFIED");

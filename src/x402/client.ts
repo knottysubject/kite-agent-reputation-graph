@@ -29,6 +29,9 @@ export class X402PaymentHandler {
         .slice(separatorIndex + 1)
         .trim()
         .replace(/^"|"$/g, "");
+      if (key.length === 0 || val.length === 0) {
+        throw new Error(`Malformed x402 challenge entry: "${trimmed}"`);
+      }
       return [key, val];
     });
   }
